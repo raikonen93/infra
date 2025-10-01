@@ -1,0 +1,14 @@
+# Docker
+*.log
+.env
+.env.*
+docker-compose.override.yml
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/

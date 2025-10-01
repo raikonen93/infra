@@ -1,0 +1,90 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: parkydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - backend
+
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - backend
+
+  parky-api:
+    build:
+      context: ../parky-api
+      dockerfile: Dockerfile
+    container_name: parky-api
+    ports:
+      - "5001:8080"
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    networks:
+      - backend
+
+  notifyx-api:
+    build:
+      context: ../notifyx-api
+      dockerfile: Dockerfile
+    container_name: notifyx-api
+    ports:
+      - "5002:8080"
+    depends_on:
+      - rabbitmq
+      - mongo
+    networks:
+      - backend
+
+  docsearch-api:
+    build:
+      context: ../docsearch-api
+      dockerfile: Dockerfile
+    container_name: docsearch-api
+    ports:
+      - "5003:8080"
+    depends_on:
+      - mongo
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+  mongo_data:
+
+networks:
+  backend:
+    driver: bridge
